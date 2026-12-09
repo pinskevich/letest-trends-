@@ -932,6 +932,209 @@
   #btnMod { border-color: #dc72c4 !important; color: #f8bee9 !important; }
 </style>
 
+
+
+<style id="lt-fix-css">
+  /* 1. iPhone / iOS Safari: гарантируем кликабельность всех кнопок интерфейса */
+  button,
+  .btn,
+  .mini-btn,
+  .act-btn,
+  .cta-btn,
+  #topHud button,
+  .feed-panel button,
+  [role="button"] {
+    touch-action: manipulation !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    -webkit-tap-highlight-color: rgba(200, 255, 46, 0.28) !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+  }
+
+  /* iPhone Home Indicator без откусывания игрового поля:
+     отступ только у внешнего контейнера и с компенсацией внутренних пустот */
+  @media (max-width: 680px) {
+    .feed-panel {
+      padding-top: 6px !important;
+      padding-bottom: max(6px, calc(env(safe-area-inset-bottom) * 0.5)) !important;
+      gap: 4px !important;
+    }
+    .actions-row,
+    .feed-actions {
+      padding-bottom: 0 !important;
+      margin-bottom: 0 !important;
+    }
+  }
+
+  /* 2. Отдельный FX-канвас для визуального сброса посылок (строго сквозной для кликов) */
+  #parcelFxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 18;
+    pointer-events: none !important;
+  }
+
+  /* 3. Пульсация нужной кнопки во время первого запуска (без scale, чтобы не сдвигать хитбокс) */
+  @keyframes ltPulseGlow {
+    0% {
+      box-shadow: 0 0 0 0 rgba(200, 255, 46, 0.92), 0 0 16px rgba(200, 255, 46, 0.72);
+    }
+    55% {
+      box-shadow: 0 0 0 10px rgba(200, 255, 46, 0), 0 0 26px rgba(110, 242, 255, 0.95);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(200, 255, 46, 0), 0 0 14px rgba(200, 255, 46, 0.65);
+    }
+  }
+
+  @keyframes ltArrowBounce {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, -6px); }
+  }
+
+  .lt-pulse-target {
+    z-index: 42 !important;
+    outline: 2px solid #c8ff2e !important;
+    outline-offset: 2px !important;
+    animation: ltPulseGlow 1.15s ease-in-out infinite !important;
+  }
+
+  .lt-pulse-target::after {
+    content: "▼ TAP HERE";
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 9px);
+    transform: translateX(-50%);
+    background: #c8ff2e;
+    color: #040806;
+    font-family: 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    padding: 3px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+    animation: ltArrowBounce 0.9s ease-in-out infinite;
+    z-index: 45;
+  }
+
+  /* Компактная плашка-объяснялка (не перекрывает кнопки внизу) */
+  #ltTutCard {
+    position: fixed;
+    left: 50%;
+    top: calc(max(10px, env(safe-area-inset-top)) + 56px);
+    transform: translateX(-50%);
+    width: min(440px, calc(100vw - 20px));
+    z-index: 40;
+    background: rgba(4, 7, 15, 0.94);
+    border: 1.5px solid #c8ff2e;
+    border-radius: 6px;
+    padding: 11px 13px;
+    color: #eef6ff;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+  }
+  #ltTutCard.show {
+    display: flex;
+  }
+  .lt-tut-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #c8ff2e;
+  }
+  .lt-tut-skip {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #cfe0f2;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-family: 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .lt-tut-text {
+    font-size: 12.5px;
+    line-height: 1.42;
+    color: #e6f1fc;
+  }
+  .lt-tut-text b {
+    color: #c8ff2e;
+  }
+  .lt-tut-hint {
+    font-family: 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+    font-size: 10px;
+    color: #6ef2ff;
+    letter-spacing: 0.04em;
+  }
+
+  /* Мини-кнопка повтора объяснялки (?) */
+  #ltTutReplayBtn {
+    position: fixed;
+    right: max(10px, env(safe-area-inset-right));
+    top: calc(max(10px, env(safe-area-inset-top)) + 42px);
+    z-index: 32;
+    width: 28px;
+    height: 28px;
+    border-radius: 5px;
+    background: rgba(4, 7, 15, 0.88);
+    border: 1px solid rgba(200, 255, 46, 0.55);
+    color: #c8ff2e;
+    font-family: 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+    font-size: 13px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  }
+
+  /* Тост-подсказка сверху (без alert/confirm) */
+  #ltMiniToast {
+    position: fixed;
+    left: 50%;
+    top: calc(max(10px, env(safe-area-inset-top)) + 48px);
+    transform: translateX(-50%) translateY(-6px);
+    z-index: 46;
+    background: rgba(4, 8, 16, 0.95);
+    border: 1px solid #6ef2ff;
+    color: #e8fbff;
+    font-family: 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 5px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  #ltMiniToast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
 </head>
 <body class="on-title">
 <canvas id="glcanvas"></canvas>
@@ -1168,13 +1371,8 @@
       title: 'nighty night #5',
       matchKey: 'nighty',
       urls: [
-        'audio/covid sketches 1-nonsquare sonic structure #5 - nighty night.mp3',
-        'covid sketches 1-nonsquare sonic structure #5 - nighty night.mp3',
         'audio/bgm_01.mp3',
-        'audio/bgm_01.m4a',
-        'audio/bgm_01.ogg',
-        'audio/nonsquare sonic structure #5 - nighty night.wav',
-        'nonsquare sonic structure #5 - nighty night.wav'
+        'bgm_01.mp3'
       ],
       trimStart: 0.20,
       cueOut: 95.5,
@@ -1186,13 +1384,8 @@
       title: 'non square figure # 2',
       matchKey: 'non square figure',
       urls: [
-        'audio/covid sketches 2-non square figure # 2.mp3',
-        'covid sketches 2-non square figure # 2.mp3',
         'audio/bgm_02.mp3',
-        'audio/bgm_02.m4a',
-        'audio/bgm_02.ogg',
-        'audio/non square figure # 2.wav',
-        'non square figure # 2.wav'
+        'bgm_02.mp3'
       ],
       trimStart: 0.35,
       cueOut: 136.5,
@@ -1204,13 +1397,8 @@
       title: 'Organic 15.11.2019',
       matchKey: 'organic',
       urls: [
-        'audio/covid sketches 3-Organic 15.11.2019.mp3',
-        'covid sketches 3-Organic 15.11.2019.mp3',
         'audio/bgm_03.mp3',
-        'audio/bgm_03.m4a',
-        'audio/bgm_03.ogg',
-        'audio/Organic 15.11.2019.wav',
-        'Organic 15.11.2019.wav'
+        'bgm_03.mp3'
       ],
       trimStart: 1.10,
       cueOut: 44.6,
@@ -7889,6 +8077,664 @@
   updateTopHudUI();
   updateFeedCardUI();
   requestAnimationFrame(renderFrame);
+})();
+</script>
+
+
+<script id="lt-fix-js">
+(function () {
+  'use strict';
+
+  // ============================================================================
+  // 1. iPHONE / iOS SAFARI FIX: VIBRATE POLYFILL + TOUCH-TO-CLICK UNBLOCKER
+  // ============================================================================
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate !== 'function') {
+      navigator.vibrate = function () { return false; };
+    }
+  } catch (_) {}
+
+  const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  let lastSyntheticTime = 0;
+
+  const UI_SELECTOR = 'button, a, input, select, label, [role="button"], .mini-btn, .act-btn, .cta-btn';
+
+  if (IS_TOUCH) {
+    let touchBtn = null;
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+
+    document.addEventListener('touchstart', function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest(UI_SELECTOR) : null;
+      if (!btn || btn.disabled) {
+        touchBtn = null;
+        return;
+      }
+      // Не вызываем stopPropagation в capture-фазе, чтобы сама кнопка получала свои события
+      const t = e.touches && e.touches[0];
+      touchBtn = btn;
+      startX = t ? t.clientX : 0;
+      startY = t ? t.clientY : 0;
+      startTime = performance.now();
+    }, true);
+
+    document.addEventListener('touchend', function (e) {
+      if (!touchBtn) return;
+      const btn = touchBtn;
+      touchBtn = null;
+      const t = e.changedTouches && e.changedTouches[0];
+      const dx = t ? Math.abs(t.clientX - startX) : 0;
+      const dy = t ? Math.abs(t.clientY - startY) : 0;
+      const dt = performance.now() - startTime;
+
+      // Если палец не свайпал и тап был коротким — страхуем iOS Safari от потерянного click
+      if (dx < 20 && dy < 20 && dt < 550) {
+        let nativeClickFired = false;
+        const markFired = function () { nativeClickFired = true; };
+        btn.addEventListener('click', markFired, { once: true, capture: true });
+
+        setTimeout(function () {
+          btn.removeEventListener('click', markFired, { capture: true });
+          if (!nativeClickFired && (performance.now() - lastSyntheticTime > 240)) {
+            lastSyntheticTime = performance.now();
+            try {
+              btn.click();
+            } catch (err) {
+              console.warn('[LT-FIX] synthetic click fallback:', err);
+            }
+          }
+        }, 85);
+      }
+    }, true);
+  }
+
+  // ============================================================================
+  // ВСПОМОГАТЕЛЬНЫЙ ТОСТ (БЕЗ alert/confirm)
+  // ============================================================================
+  const toastEl = document.createElement('div');
+  toastEl.id = 'ltMiniToast';
+  document.body.appendChild(toastEl);
+  let toastTimer = null;
+  function showMiniToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  // ============================================================================
+  // 2. ВИЗУАЛЬНЫЙ СБРОС ПОСЫЛКИ НА ПАРАШЮТЕ (2D FX OVERLAY)
+  // ============================================================================
+  const fxCanvas = document.createElement('canvas');
+  fxCanvas.id = 'parcelFxCanvas';
+  document.body.appendChild(fxCanvas);
+  const fxCtx = fxCanvas.getContext('2d');
+
+  let fxW = 1;
+  let fxH = 1;
+  let fxDpr = 1;
+
+  function resizeFx() {
+    fxDpr = Math.min(window.devicePixelRatio || 1, 2);
+    fxW = window.innerWidth;
+    fxH = window.innerHeight;
+    fxCanvas.width = Math.max(1, Math.floor(fxW * fxDpr));
+    fxCanvas.height = Math.max(1, Math.floor(fxH * fxDpr));
+    fxCtx.setTransform(fxDpr, 0, 0, fxDpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeFx);
+  resizeFx();
+
+  const activeDrops = [];
+  const impactRings = [];
+  const sparkParticles = [];
+  const floatLabels = [];
+
+  function triggerParcelDrop(targetX, targetY, labelText) {
+    const tx = (typeof targetX === 'number' && isFinite(targetX))
+      ? targetX
+      : fxW * (0.34 + Math.random() * 0.32);
+    const ty = (typeof targetY === 'number' && isFinite(targetY))
+      ? targetY
+      : fxH * (0.42 + Math.random() * 0.16);
+
+    activeDrops.push({
+      x: tx + (Math.random() - 0.5) * 44,
+      y: -64,
+      targetX: tx,
+      targetY: ty,
+      t: 0,
+      swayPhase: Math.random() * Math.PI * 2,
+      label: labelText || 'TEMU // DROP'
+    });
+  }
+  window.triggerParcelDrop = triggerParcelDrop;
+
+  function spawnImpact(x, y, label) {
+    impactRings.push({ x: x, y: y, r: 8, maxR: 78, alpha: 1.0, col: '#c8ff2e' });
+    impactRings.push({ x: x, y: y, r: 4, maxR: 52, alpha: 0.9, col: '#ff4ec4' });
+
+    const palette = ['#c8ff2e', '#6ef2ff', '#ff4ec4', '#ffb732', '#ffffff'];
+    for (let i = 0; i < 22; i++) {
+      const ang = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.3;
+      const spd = 65 + Math.random() * 145;
+      sparkParticles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 45,
+        size: 2.5 + Math.random() * 3.5,
+        life: 0.75 + Math.random() * 0.45,
+        age: 0,
+        col: palette[i % palette.length]
+      });
+    }
+
+    floatLabels.push({
+      x: x,
+      y: y - 16,
+      text: label || '+1 PARCEL DROPPED',
+      age: 0,
+      life: 1.45
+    });
+  }
+
+  let fxLastT = performance.now();
+  function renderFx(now) {
+    const dt = Math.min(0.05, (now - fxLastT) * 0.001);
+    fxLastT = now;
+
+    if (activeDrops.length || impactRings.length || sparkParticles.length || floatLabels.length) {
+      fxCtx.clearRect(0, 0, fxW, fxH);
+
+      // 1. Падающие посылки с парашютом и лазерным прицелом
+      for (let i = activeDrops.length - 1; i >= 0; i--) {
+        const d = activeDrops[i];
+        d.t += dt;
+        const speed = 260 + Math.min(220, d.t * 210);
+        d.y += speed * dt;
+        const progress = Math.max(0, Math.min(1, (d.y + 64) / (d.targetY + 64)));
+        const sway = Math.sin(d.t * 6.5 + d.swayPhase) * 16 * (1 - progress * 0.75);
+        const curX = d.x + (d.targetX - d.x) * progress + sway;
+
+        fxCtx.save();
+        fxCtx.strokeStyle = 'rgba(200, 255, 46, ' + (0.28 + 0.55 * progress) + ')';
+        fxCtx.lineWidth = 1.5;
+        const retR = 26 * (1.25 - 0.55 * progress);
+        fxCtx.beginPath();
+        fxCtx.arc(d.targetX, d.targetY, retR, 0, Math.PI * 2);
+        fxCtx.stroke();
+        fxCtx.beginPath();
+        fxCtx.moveTo(d.targetX - retR - 7, d.targetY);
+        fxCtx.lineTo(d.targetX + retR + 7, d.targetY);
+        fxCtx.moveTo(d.targetX, d.targetY - retR - 7);
+        fxCtx.lineTo(d.targetX, d.targetY + retR + 7);
+        fxCtx.stroke();
+
+        fxCtx.setLineDash([4, 5]);
+        fxCtx.strokeStyle = 'rgba(110, 242, 255, 0.35)';
+        fxCtx.beginPath();
+        fxCtx.moveTo(curX, d.y + 14);
+        fxCtx.lineTo(d.targetX, d.targetY);
+        fxCtx.stroke();
+        fxCtx.setLineDash([]);
+
+        const tilt = Math.cos(d.t * 6.5 + d.swayPhase) * 0.16 * (1 - progress * 0.6);
+        fxCtx.translate(curX, d.y);
+        fxCtx.rotate(tilt);
+
+        fxCtx.strokeStyle = 'rgba(220, 248, 255, 0.72)';
+        fxCtx.lineWidth = 1.1;
+        fxCtx.beginPath();
+        fxCtx.moveTo(-22, -26); fxCtx.lineTo(-10, -8);
+        fxCtx.moveTo(0, -30);   fxCtx.lineTo(0, -8);
+        fxCtx.moveTo(22, -26);  fxCtx.lineTo(10, -8);
+        fxCtx.stroke();
+
+        const grad = fxCtx.createLinearGradient(-24, -44, 24, -24);
+        grad.addColorStop(0, 'rgba(110, 242, 255, 0.88)');
+        grad.addColorStop(0.5, 'rgba(200, 255, 46, 0.90)');
+        grad.addColorStop(1, 'rgba(255, 78, 196, 0.88)');
+        fxCtx.fillStyle = grad;
+        fxCtx.beginPath();
+        fxCtx.arc(0, -25, 24, Math.PI, 0, false);
+        fxCtx.closePath();
+        fxCtx.fill();
+
+        fxCtx.fillStyle = '#e89b3c';
+        fxCtx.strokeStyle = '#c8ff2e';
+        fxCtx.lineWidth = 1.6;
+        fxCtx.fillRect(-14, -9, 28, 22);
+        fxCtx.strokeRect(-14, -9, 28, 22);
+
+        fxCtx.fillStyle = '#ffc163';
+        fxCtx.beginPath();
+        fxCtx.moveTo(-14, -9); fxCtx.lineTo(-8, -14); fxCtx.lineTo(20, -14); fxCtx.lineTo(14, -9);
+        fxCtx.closePath();
+        fxCtx.fill();
+
+        fxCtx.fillStyle = '#ff4ec4';
+        fxCtx.fillRect(-3, -9, 6, 22);
+        fxCtx.fillStyle = '#040806';
+        fxCtx.font = 'bold 7px monospace';
+        fxCtx.textAlign = 'center';
+        fxCtx.fillText('DROP', 0, 5);
+        fxCtx.restore();
+
+        if (d.y >= d.targetY) {
+          spawnImpact(d.targetX, d.targetY, '+1 PARCEL DROPPED');
+          activeDrops.splice(i, 1);
+        }
+      }
+
+      // 2. Ударные кольца
+      for (let i = impactRings.length - 1; i >= 0; i--) {
+        const r = impactRings[i];
+        r.r += (r.maxR - r.r) * Math.min(1, dt * 8.5);
+        r.alpha -= dt * 1.85;
+        if (r.alpha <= 0.02) { impactRings.splice(i, 1); continue; }
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, r.alpha);
+        fxCtx.strokeStyle = r.col;
+        fxCtx.lineWidth = 2.4;
+        fxCtx.beginPath();
+        fxCtx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+        fxCtx.stroke();
+        fxCtx.restore();
+      }
+
+      // 3. Искры
+      for (let i = sparkParticles.length - 1; i >= 0; i--) {
+        const p = sparkParticles[i];
+        p.age += dt;
+        if (p.age >= p.life) { sparkParticles.splice(i, 1); continue; }
+        p.vy += 260 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        const a = 1 - p.age / p.life;
+        fxCtx.save();
+        fxCtx.globalAlpha = a;
+        fxCtx.fillStyle = p.col;
+        fxCtx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
+        fxCtx.restore();
+      }
+
+      // 4. Всплывающая подпись доставки
+      for (let i = floatLabels.length - 1; i >= 0; i--) {
+        const fl = floatLabels[i];
+        fl.age += dt;
+        if (fl.age >= fl.life) { floatLabels.splice(i, 1); continue; }
+        fl.y -= 28 * dt;
+        const a = Math.min(1, (1 - fl.age / fl.life) * 1.6);
+        fxCtx.save();
+        fxCtx.globalAlpha = a;
+        fxCtx.font = '800 11px "SF Mono", Menlo, monospace';
+        fxCtx.textAlign = 'center';
+        fxCtx.fillStyle = '#040806';
+        fxCtx.fillRect(fl.x - 86, fl.y - 12, 172, 18);
+        fxCtx.strokeStyle = '#c8ff2e';
+        fxCtx.lineWidth = 1;
+        fxCtx.strokeRect(fl.x - 86, fl.y - 12, 172, 18);
+        fxCtx.fillStyle = '#c8ff2e';
+        fxCtx.fillText(fl.text, fl.x, fl.y + 1);
+        fxCtx.restore();
+      }
+    } else {
+      fxCtx.clearRect(0, 0, fxW, fxH);
+    }
+
+    requestAnimationFrame(renderFx);
+  }
+  requestAnimationFrame(renderFx);
+
+  // ============================================================================
+  // 3. ИНТЕРАКТИВНАЯ ОБЪЯСНЯЛКА ПРИ ПЕРВОМ ЗАПУСКЕ С ПУЛЬСАЦИЕЙ КНОПКИ (EN)
+  // ============================================================================
+  const TUT_STORAGE_KEY = 'lt_herd_tutorial_done_v2';
+
+  const tutCard = document.createElement('div');
+  tutCard.id = 'ltTutCard';
+  tutCard.innerHTML =
+    '<div class="lt-tut-top">' +
+      '<span id="ltTutStep">TUTORIAL // STEP 1 OF 3</span>' +
+      '<button type="button" class="lt-tut-skip" id="ltTutSkipBtn">SKIP ✕</button>' +
+    '</div>' +
+    '<div class="lt-tut-text" id="ltTutText"></div>' +
+    '<div class="lt-tut-hint" id="ltTutHint"></div>';
+  document.body.appendChild(tutCard);
+
+  const replayBtn = document.createElement('button');
+  replayBtn.id = 'ltTutReplayBtn';
+  replayBtn.type = 'button';
+  replayBtn.title = 'Replay tutorial';
+  replayBtn.textContent = '?';
+  document.body.appendChild(replayBtn);
+
+  let tutActive = false;
+  let tutStep = 0; // 1, 2, 3
+  let pulsedEl = null;
+
+  function clearPulse() {
+    if (pulsedEl) {
+      pulsedEl.classList.remove('lt-pulse-target');
+      if (pulsedEl.dataset.ltWasStatic === '1') {
+        pulsedEl.style.position = '';
+        delete pulsedEl.dataset.ltWasStatic;
+      }
+      pulsedEl = null;
+    }
+  }
+
+  function applyPulse(el) {
+    if (!el) return;
+    if (getComputedStyle(el).position === 'static') {
+      el.dataset.ltWasStatic = '1';
+      el.style.position = 'relative';
+    }
+    el.classList.add('lt-pulse-target');
+    pulsedEl = el;
+  }
+
+  function findActionButtons() {
+    const allBtns = Array.from(document.querySelectorAll('button'));
+    const isVisible = function (el) {
+      if (!el || el.disabled) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 10 && r.height > 10 && getComputedStyle(el).visibility !== 'hidden';
+    };
+
+    let passBtn = document.querySelector('#btnPass, #btnAllow, #btnApprove, .btn-pass');
+    let flagBtn = document.querySelector('#btnFlag, #btnBan, #btnDrop, #btnSuppress, .btn-flag, .btn-drop');
+    let nextBtn = document.querySelector('#btnNextSig, #btnNext, .btn-next');
+
+    for (let i = 0; i < allBtns.length; i++) {
+      const b = allBtns[i];
+      if (!isVisible(b) || b.closest('#ltTutCard')) continue;
+      const txt = (b.textContent || '').toUpperCase();
+      if (!passBtn && (txt.includes('PASS') || txt.includes('ALLOW') || txt.includes('BOOST') || txt.includes('APPROVE'))) {
+        passBtn = b;
+      } else if (!flagBtn && (txt.includes('FLAG') || txt.includes('BAN') || txt.includes('DROP') || txt.includes('BLOCK') || txt.includes('SUPPRESS') || txt.includes('PARCEL'))) {
+        flagBtn = b;
+      } else if (!nextBtn && txt.includes('NEXT')) {
+        nextBtn = b;
+      }
+    }
+    return { passBtn: passBtn, flagBtn: flagBtn, nextBtn: nextBtn };
+  }
+
+  function guessRecommendedAction() {
+    const feed = document.querySelector('.feed-panel, #feedCard, #feedWrap') || document.body;
+    const txt = (feed.textContent || '').toUpperCase();
+    const dangerWords = [
+      'RIOT', 'REVOLT', 'PARANOIA', 'HORMONE', 'TOXIC', 'BAN', 'ILLEGAL', 'SMUGGL',
+      'STRIKE', 'ESCAPE', 'HACK', 'DANGER', 'ALERT', 'THREAT', 'FAKE', 'SCAM',
+      'TEMU', 'ORDER', 'PARCEL'
+    ];
+    for (let i = 0; i < dangerWords.length; i++) {
+      if (txt.includes(dangerWords[i])) return 'flag';
+    }
+    return 'pass';
+  }
+
+  function updateTutUI() {
+    clearPulse();
+    if (!tutActive) {
+      tutCard.classList.remove('show');
+      return;
+    }
+
+    const btns = findActionButtons();
+    const stepEl = document.getElementById('ltTutStep');
+    const textEl = document.getElementById('ltTutText');
+    const hintEl = document.getElementById('ltTutHint');
+    tutCard.classList.add('show');
+
+    if (tutStep === 1) {
+      const rec = guessRecommendedAction();
+      const target = (rec === 'flag' ? btns.flagBtn : btns.passBtn) || btns.passBtn || btns.flagBtn || btns.nextBtn;
+      stepEl.textContent = 'TUTORIAL // STEP 1 OF 3';
+      textEl.innerHTML = 'You are the <b>pasture moderator</b>. Check the live caterpillar post below: pass safe trends, and flag riots or illicit orders.';
+      hintEl.textContent = target
+        ? '👉 Tap the pulsing “' + (target.textContent || '').trim() + '” button to make your first call.'
+        : '👉 Tap one of the verdict buttons below.';
+      applyPulse(target);
+    } else if (tutStep === 2) {
+      const rec = guessRecommendedAction();
+      const target = (rec === 'pass' ? btns.flagBtn : btns.passBtn) || btns.flagBtn || btns.passBtn || btns.nextBtn;
+      stepEl.textContent = 'TUTORIAL // STEP 2 OF 3';
+      textEl.innerHTML = 'Nice! Every verdict shifts <b>herd mood</b> and dispatches a Spot drone or parcel drop. Let’s lock it in on the next signal.';
+      hintEl.textContent = target
+        ? '👉 Now tap the pulsing “' + (target.textContent || '').trim() + '” button.'
+        : '👉 Pick the next verdict below.';
+      applyPulse(target);
+    } else if (tutStep === 3) {
+      const target = btns.nextBtn || btns.passBtn;
+      stepEl.textContent = 'TUTORIAL // STEP 3 OF 3';
+      textEl.innerHTML = 'Awesome! <b>NEXT</b> jumps the camera to another caterpillar in the pasture. You can also drag to orbit anytime.';
+      hintEl.textContent = '👉 Tap the pulsing “NEXT” button to go live!';
+      applyPulse(target);
+    }
+  }
+
+  function startTutorial(force) {
+    if (!force) {
+      try {
+        if (localStorage.getItem(TUT_STORAGE_KEY) === '1') return;
+      } catch (_) {}
+    }
+    tutActive = true;
+    tutStep = 1;
+    setTimeout(updateTutUI, 260);
+  }
+
+  function finishTutorial(skipped) {
+    tutActive = false;
+    clearPulse();
+    tutCard.classList.remove('show');
+    try { localStorage.setItem(TUT_STORAGE_KEY, '1'); } catch (_) {}
+    showMiniToast(skipped ? 'TUTORIAL SKIPPED (? TO REPLAY)' : 'YOU’RE LIVE // GOOD SHIFT');
+  }
+
+  document.getElementById('ltTutSkipBtn').addEventListener('click', function () {
+    finishTutorial(true);
+  });
+
+  replayBtn.addEventListener('click', function () {
+    startTutorial(true);
+  });
+
+  // ============================================================================
+  // 4. НАДЁЖНЫЙ BGM-ДВИЖОК ДЛЯ iPHONE И ПК (HTML5 AUDIO + FALLBACK ЭМБИЕНТ-СИНТ)
+  // ============================================================================
+  const BGM_URLS = ['audio/bgm_01.mp3', 'audio/bgm_02.mp3', 'audio/bgm_03.mp3'];
+  let bgmAudio = null;
+  let bgmIdx = 0;
+  let bgmPlaying = false;
+  let bgmUsingSynth = false;
+  let synthCtx = null;
+  let synthGain = null;
+  let synthTimer = null;
+
+  function syncBgmButtons(isOn) {
+    const bgmBtn = document.querySelector('#btnBgm, #btnMusic, [data-bgm]');
+    if (!bgmBtn) return;
+    bgmBtn.classList.toggle('on', isOn);
+    bgmBtn.textContent = isOn ? (bgmUsingSynth ? 'BGM SYNTH' : 'BGM ON') : 'BGM OFF';
+  }
+
+  function startFallbackAmbientSynth() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!synthCtx) synthCtx = new AC();
+      if (synthCtx.state === 'suspended') synthCtx.resume();
+      if (bgmUsingSynth) return;
+
+      bgmUsingSynth = true;
+      bgmPlaying = true;
+      synthGain = synthCtx.createGain();
+      synthGain.gain.setValueAtTime(0.0001, synthCtx.currentTime);
+      synthGain.gain.exponentialRampToValueAtTime(0.11, synthCtx.currentTime + 1.4);
+      synthGain.connect(synthCtx.destination);
+
+      const chords = [
+        [146.83, 220.00, 261.63, 329.63],
+        [130.81, 196.00, 246.94, 329.63],
+        [116.54, 174.61, 220.00, 293.66],
+        [110.00, 164.81, 220.00, 261.63]
+      ];
+      let cIdx = 0;
+
+      function playPad() {
+        if (!bgmUsingSynth || !synthCtx) return;
+        const now = synthCtx.currentTime;
+        const notes = chords[cIdx % chords.length];
+        cIdx++;
+        for (let i = 0; i < notes.length; i++) {
+          const osc = synthCtx.createOscillator();
+          const g = synthCtx.createGain();
+          osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(notes[i], now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.22 / notes.length, now + 1.6);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 5.6);
+          osc.connect(g);
+          g.connect(synthGain);
+          osc.start(now);
+          osc.stop(now + 5.8);
+        }
+      }
+
+      playPad();
+      synthTimer = setInterval(playPad, 4800);
+      syncBgmButtons(true);
+    } catch (err) {
+      console.warn('[LT-BGM] fallback synth error:', err);
+    }
+  }
+
+  function stopAllBgm() {
+    bgmPlaying = false;
+    if (bgmAudio) {
+      try { bgmAudio.pause(); } catch (_) {}
+    }
+    if (bgmUsingSynth) {
+      bgmUsingSynth = false;
+      if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+      if (synthGain && synthCtx) {
+        try {
+          synthGain.gain.setTargetAtTime(0.0001, synthCtx.currentTime, 0.15);
+        } catch (_) {}
+      }
+    }
+    syncBgmButtons(false);
+  }
+
+  function playRealBgmTrack(idx) {
+    if (!bgmAudio) {
+      bgmAudio = new Audio();
+      bgmAudio.preload = 'auto';
+      bgmAudio.setAttribute('playsinline', '');
+      bgmAudio.setAttribute('webkit-playsinline', '');
+      bgmAudio.volume = 0.55;
+      bgmAudio.addEventListener('ended', function () {
+        if (bgmPlaying) playRealBgmTrack((bgmIdx + 1) % BGM_URLS.length);
+      });
+      bgmAudio.addEventListener('error', function () {
+        console.warn('[LT-BGM] MP3 unavailable, switching to ambient synth.');
+        startFallbackAmbientSynth();
+      });
+    }
+    bgmIdx = idx % BGM_URLS.length;
+    bgmAudio.src = BGM_URLS[bgmIdx];
+    const p = bgmAudio.play();
+    if (p && typeof p.then === 'function') {
+      p.then(function () {
+        bgmPlaying = true;
+        bgmUsingSynth = false;
+        syncBgmButtons(true);
+      }).catch(function () {
+        startFallbackAmbientSynth();
+      });
+    }
+  }
+
+  // ============================================================================
+  // 5. ЕДИНАЯ СВЯЗКА СОБЫТИЙ: СТАРТ, ПОСЫЛКИ, ТУТОРИАЛ И BGM (CAPTURE-ФАЗА)
+  // ============================================================================
+  let unlockedOnce = false;
+
+  document.addEventListener('click', function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+
+    const id = (btn.id || '').toLowerCase();
+    const txt = (btn.textContent || '').toUpperCase();
+
+    // 1. Первый клик по стартовой кнопке запускает музыку и (если первый раз) туториал
+    if (id.includes('start') || id.includes('enter') || txt.includes('START') || txt.includes('ENTER')) {
+      if (!unlockedOnce) {
+        unlockedOnce = true;
+        playRealBgmTrack(0);
+      }
+      startTutorial(false);
+      return;
+    }
+
+    // 2. Ручное переключение кнопки BGM
+    if (id.includes('bgm') || id.includes('music') || txt.includes('BGM')) {
+      if (bgmPlaying) {
+        stopAllBgm();
+      } else {
+        playRealBgmTrack(bgmIdx);
+      }
+      return;
+    }
+
+    // 3. Визуальный сброс посылки при нажатии кнопок вердикта
+    const isAction =
+      id.includes('pass') || id.includes('flag') || id.includes('drop') ||
+      id.includes('allow') || id.includes('ban') || id.includes('boost') ||
+      txt.includes('PASS') || txt.includes('FLAG') || txt.includes('DROP') ||
+      txt.includes('PARCEL') || txt.includes('APPROVE') || txt.includes('BOOST');
+
+    const isNext = (btn === pulsedEl && tutStep === 3) || id.includes('next') || txt.includes('NEXT');
+
+    if (isAction && !btn.closest('#ltTutCard')) {
+      if (!unlockedOnce) {
+        unlockedOnce = true;
+        playRealBgmTrack(0);
+      }
+      triggerParcelDrop(
+        fxW * (0.36 + Math.random() * 0.28),
+        fxH * (0.40 + Math.random() * 0.14),
+        'TEMU // DROP'
+      );
+    }
+
+    // 4. Продвижение шагов туториала (capture-фаза: сработает даже если кнопка делает stopPropagation)
+    if (tutActive && !btn.closest('#ltTutCard') && btn !== replayBtn) {
+      if (tutStep === 1 && (isAction || btn === pulsedEl)) {
+        tutStep = 2;
+        setTimeout(updateTutUI, 340);
+      } else if (tutStep === 2 && (isAction || btn === pulsedEl)) {
+        tutStep = 3;
+        setTimeout(updateTutUI, 340);
+      } else if (tutStep === 3 && (isNext || isAction)) {
+        finishTutorial(false);
+      }
+    }
+  }, true);
+
+  // Если стартового оверлея нет (или игра уже открыта) — запускаем туториал автоматически
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      const startOv = document.querySelector('#startOverlay, #bootOverlay, .start-overlay');
+      const hidden = !startOv || startOv.classList.contains('hidden') || getComputedStyle(startOv).display === 'none';
+      if (hidden) startTutorial(false);
+    }, 900);
+  });
 })();
 </script>
 </body>
